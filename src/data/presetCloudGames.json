@@ -53,7 +53,7 @@
     "url": "https://infinitynikki.nuanpaper.com/cloud",
     "icon": "https://infinitynikki.nuanpaper.com/favicon.ico",
     "publisher": "叠纸游戏",
-    "keywords": ["无限暖暖", "暖暖", "nikki", "叠纸", "二游"]
+    "keywords": ["无限暖暖", "暖暖", "nikki", "叠纸", "二游", "换装"]
   },
   {
     "id": "deepspace-cloud",
@@ -77,7 +77,7 @@
     "url": "https://www.cbjq.com/cloud/",
     "icon": "https://www.cbjq.com/favicon.ico",
     "publisher": "西山居",
-    "keywords": ["尘白禁区", "尘白", "cbjq", "snowbreak", "二游"]
+    "keywords": ["尘白禁区", "尘白", "cbjq", "snowbreak", "二游", "射击"]
   },
   {
     "id": "arknights-cloud",
@@ -85,7 +85,87 @@
     "url": "https://ak.hypergryph.com/cloud",
     "icon": "https://ak.hypergryph.com/favicon.ico",
     "publisher": "鹰角网络",
-    "keywords": ["明日方舟", "方舟", "arknights", "ak", "鹰角", "二游"]
+    "keywords": ["明日方舟", "方舟", "arknights", "ak", "鹰角", "二游", "塔防"]
+  },
+  {
+    "id": "toweroffantasy-cloud",
+    "name": "云·幻塔",
+    "url": "https://ht.wanmei.com/cloud/",
+    "icon": "https://ht.wanmei.com/favicon.ico",
+    "publisher": "完美世界",
+    "keywords": ["幻塔", "ht", "完美世界", "二游", "开放世界"]
+  },
+  {
+    "id": "jx3-cloud",
+    "name": "云·剑网3无界",
+    "url": "https://jx3.xoyo.com/cloud/",
+    "icon": "https://jx3.xoyo.com/favicon.ico",
+    "publisher": "西山居",
+    "keywords": ["剑网3", "剑三", "无界", "jx3", "武侠", "mmo", "西山居"]
+  },
+  {
+    "id": "nsh-cloud",
+    "name": "云·逆水寒",
+    "url": "https://n.163.com/cloud/",
+    "icon": "https://n.163.com/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["逆水寒", "nsh", "武侠", "mmo", "网易"]
+  },
+  {
+    "id": "naraka-cloud",
+    "name": "云·永劫无间",
+    "url": "https://www.yjwujian.cn/cloud/",
+    "icon": "https://www.yjwujian.cn/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["永劫无间", "naraka", "yj", "动作", "竞技", "网易"]
+  },
+  {
+    "id": "yysls-cloud",
+    "name": "云·燕云十六声",
+    "url": "https://www.yysls.cn/cloud/",
+    "icon": "https://www.yysls.cn/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["燕云十六声", "燕云", "yysls", "武侠", "开放世界", "网易"]
+  },
+  {
+    "id": "eggyparty-cloud",
+    "name": "云·蛋仔派对",
+    "url": "https://party.163.com/cloud/",
+    "icon": "https://party.163.com/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["蛋仔派对", "蛋仔", "派对", "休闲", "网易"]
+  },
+  {
+    "id": "identityv-cloud",
+    "name": "云·第五人格",
+    "url": "https://id5.163.com/cloud/",
+    "icon": "https://id5.163.com/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["第五人格", "id5", "非对称", "竞技", "网易"]
+  },
+  {
+    "id": "sky-cloud",
+    "name": "云·光·遇",
+    "url": "https://sky.163.com/cloud/",
+    "icon": "https://sky.163.com/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["光遇", "光·遇", "sky", "社交", "治愈", "网易"]
+  },
+  {
+    "id": "onmyoji-cloud",
+    "name": "云·阴阳师",
+    "url": "https://yys.163.com/cloud/",
+    "icon": "https://yys.163.com/favicon.ico",
+    "publisher": "网易游戏",
+    "keywords": ["阴阳师", "yys", "卡牌", "回合制", "二游", "网易"]
+  },
+  {
+    "id": "tencent-gamer",
+    "name": "腾讯先锋云游戏",
+    "url": "https://gamer.qq.com/",
+    "icon": "https://gamer.qq.com/favicon.ico",
+    "publisher": "腾讯",
+    "keywords": ["腾讯先锋", "王者荣耀", "和平精英", "金铲铲", "火影忍者", "腾讯", "云游戏", "平台"]
   },
   {
     "id": "tencent-start",
@@ -93,7 +173,7 @@
     "url": "https://start.qq.com/",
     "icon": "https://start.qq.com/favicon.ico",
     "publisher": "腾讯",
-    "keywords": ["start", "腾讯", "云游戏", "平台"]
+    "keywords": ["start", "腾讯", "英雄联盟", "地下城", "云游戏", "平台"]
   },
   {
     "id": "netease-cg",
@@ -101,7 +181,7 @@
     "url": "https://cg.163.com/",
     "icon": "https://cg.163.com/favicon.ico",
     "publisher": "网易",
-    "keywords": ["网易", "163", "云游戏", "平台"]
+    "keywords": ["网易", "163", "战双", "云游戏", "平台"]
   },
   {
     "id": "migufun",
@@ -110,5 +190,37 @@
     "icon": "https://www.migufun.com/favicon.ico",
     "publisher": "咪咕",
     "keywords": ["咪咕", "快游", "云游戏", "平台"]
+  },
+  {
+    "id": "xbox-cloud",
+    "name": "Xbox Cloud Gaming",
+    "url": "https://www.xbox.com/play",
+    "icon": "https://www.xbox.com/favicon.ico",
+    "publisher": "Microsoft",
+    "keywords": ["xbox", "xgp", "xcloud", "微软", "主机", "云游戏", "平台"]
+  },
+  {
+    "id": "geforce-now",
+    "name": "GeForce NOW",
+    "url": "https://play.geforcenow.com/",
+    "icon": "https://play.geforcenow.com/favicon.ico",
+    "publisher": "NVIDIA",
+    "keywords": ["geforce", "gfn", "nvidia", "英伟达", "steam", "云游戏", "平台"]
+  },
+  {
+    "id": "amazon-luna",
+    "name": "Amazon Luna",
+    "url": "https://luna.amazon.com/",
+    "icon": "https://luna.amazon.com/favicon.ico",
+    "publisher": "Amazon",
+    "keywords": ["luna", "amazon", "亚马逊", "云游戏", "平台"]
+  },
+  {
+    "id": "boosteroid",
+    "name": "Boosteroid",
+    "url": "https://cloud.boosteroid.com/",
+    "icon": "https://cloud.boosteroid.com/favicon.ico",
+    "publisher": "Boosteroid",
+    "keywords": ["boosteroid", "steam", "epic", "云游戏", "平台"]
   }
 ]
