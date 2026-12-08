@@ -19,25 +19,51 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 export function createDefaultConfig(): AppConfig {
   const now = Date.now();
-  const defaultGame: GameConfig = {
-    id: 'endfield-cloud',
-    name: '云·终末地',
-    url: 'https://endfield.hypergryph.com/cloud',
-    icon: 'https://endfield.hypergryph.com/favicon.ico',
-    launchMode: 'windowed',
-    width: 1600,
-    height: 900,
-    userAgent: '',
-    profiles: [
-      { id: 'default', name: '默认账号', createdAt: now },
-    ],
-    lastUsedProfileId: 'default',
-    createdAt: now,
-  };
+  const defaultGames: GameConfig[] = [
+    {
+      id: 'wutheringwaves-cloud',
+      name: '云·鸣潮',
+      url: 'https://mc.kurogames.com/cloud/',
+      icon: 'https://mc.kurogames.com/favicon.ico',
+      launchMode: 'windowed',
+      width: 1600,
+      height: 900,
+      userAgent: '',
+      profiles: [{ id: 'default', name: '默认账号', createdAt: now }],
+      lastUsedProfileId: 'default',
+      createdAt: now,
+    },
+    {
+      id: 'genshin-cloud',
+      name: '云·原神',
+      url: 'https://ys.mihoyo.com/cloud/#/',
+      icon: 'https://ys.mihoyo.com/favicon.ico',
+      launchMode: 'windowed',
+      width: 1600,
+      height: 900,
+      userAgent: '',
+      profiles: [{ id: 'default', name: '默认账号', createdAt: now }],
+      lastUsedProfileId: 'default',
+      createdAt: now,
+    },
+    {
+      id: 'endfield-cloud',
+      name: '云·终末地',
+      url: 'https://endfield.hypergryph.com/cloud',
+      icon: 'https://endfield.hypergryph.com/favicon.ico',
+      launchMode: 'windowed',
+      width: 1600,
+      height: 900,
+      userAgent: '',
+      profiles: [{ id: 'default', name: '默认账号', createdAt: now }],
+      lastUsedProfileId: 'default',
+      createdAt: now,
+    },
+  ];
 
   return {
     version: 1,
-    games: [defaultGame],
+    games: defaultGames,
     settings: { ...DEFAULT_SETTINGS, hotkeys: { ...DEFAULT_SETTINGS.hotkeys } },
   };
 }
