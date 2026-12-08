@@ -1,6 +1,8 @@
 <div align="center">
 
-# ☁️ CloudGame Hub
+<img src="public/icon.png" width="128" height="128" alt="CloudGame Hub Logo" />
+
+# CloudGame Hub
 
 **基于 Electron 的 Windows 通用网页云游戏桌面客户端**
 
