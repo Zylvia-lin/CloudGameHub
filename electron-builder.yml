@@ -22,7 +22,7 @@ win:
       arch:
         - x64
 nsis:
-  artifactName: "${productName}-${version}-${arch}-Setup.${ext}"
+  artifactName: "CloudGameHub-${version}-${arch}-Setup.${ext}"
   oneClick: false
   perMachine: false
   allowElevation: true
@@ -36,4 +36,4 @@ nsis:
     - en_US
   language: "2052"
 portable:
-  artifactName: "${productName}-${version}-${arch}-Portable.${ext}"
+  artifactName: "CloudGameHub-${version}-${arch}-Portable.${ext}"
