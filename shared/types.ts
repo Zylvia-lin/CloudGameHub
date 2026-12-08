@@ -78,6 +78,7 @@ export interface CloudGameHubAPI {
   importConfig: () => Promise<{ canceled: boolean; config?: AppConfig; error?: string }>;
   pickIconFile: () => Promise<string | null>;
   fetchFavicon: (url: string) => Promise<string | null>;
+  fetchUrlMeta: (url: string) => Promise<{ title?: string; icon?: string } | null>;
 
   launchGame: (gameId: string, profileId: string) => Promise<{ ok: boolean; windowId?: number; error?: string }>;
   getRunningInstances: () => Promise<RunningInstance[]>;

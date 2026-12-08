@@ -630,6 +630,7 @@ export default function App() {
       {editingGame !== undefined && (
         <GameModal
           initial={editingGame}
+          existingGames={config?.games ?? []}
           onClose={() => setEditingGame(undefined)}
           onSave={handleSaveGame}
         />

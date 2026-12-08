@@ -449,6 +449,49 @@ function registerIpcHandlers(): void {
     }
   });
 
+  ipcMain.handle('url:fetch-meta', async (_event, rawUrl: string) => {
+    try {
+      const parsed = new URL(rawUrl);
+      const fallbackIco = `${parsed.origin}/favicon.ico`;
+      let title: string | undefined;
+      let icon: string | undefined = fallbackIco;
+
+      try {
+        const res = await fetch(rawUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36' },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (res.ok) {
+          const html = await res.text();
+          const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          if (titleMatch && titleMatch[1]) {
+            const decoded = titleMatch[1]
+              .replace(/\s+/g, ' ')
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'")
+              .trim();
+            if (decoded) title = decoded;
+          }
+          const iconMatch = html.match(
+            /<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["']([^"']+)["']/i
+          );
+          if (iconMatch && iconMatch[1]) {
+            icon = new URL(iconMatch[1], rawUrl).toString();
+          }
+        }
+      } catch {
+        // 忽略网络错误，回退到 hostname / favicon.ico
+      }
+
+      return { title: title || parsed.hostname, icon };
+    } catch {
+      return null;
+    }
+  });
+
   ipcMain.handle('game:launch', (_event, gameId: string, profileId: string) => {
     const config = configStore.get();
     const game = config.games.find((g) => g.id === gameId);

@@ -8,6 +8,7 @@ const api: CloudGameHubAPI = {
   importConfig: () => ipcRenderer.invoke('config:import'),
   pickIconFile: () => ipcRenderer.invoke('icon:pick'),
   fetchFavicon: (url: string) => ipcRenderer.invoke('icon:fetch-favicon', url),
+  fetchUrlMeta: (url: string) => ipcRenderer.invoke('url:fetch-meta', url),
 
   launchGame: (gameId: string, profileId: string) =>
     ipcRenderer.invoke('game:launch', gameId, profileId),

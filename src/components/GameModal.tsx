@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Globe, Upload, X } from 'lucide-react';
 import type { GameConfig, LaunchMode } from '../../shared/types';
 
 interface GameModalProps {
   initial?: GameConfig | null;
+  existingGames: GameConfig[];
   onClose: () => void;
   onSave: (game: GameConfig) => void;
 }
@@ -15,7 +16,12 @@ const PRESET_RESOLUTIONS = [
   { label: '2560 × 1440 (2K)', width: 2560, height: 1440 },
 ];
 
-export const GameModal: React.FC<GameModalProps> = ({ initial, onClose, onSave }) => {
+export const GameModal: React.FC<GameModalProps> = ({
+  initial,
+  existingGames,
+  onClose,
+  onSave,
+}) => {
   const [name, setName] = useState(initial?.name ?? '');
   const [url, setUrl] = useState(initial?.url ?? 'https://');
   const [icon, setIcon] = useState(initial?.icon ?? '');
@@ -24,7 +30,42 @@ export const GameModal: React.FC<GameModalProps> = ({ initial, onClose, onSave }
   const [height, setHeight] = useState(initial?.height ?? 900);
   const [userAgent, setUserAgent] = useState(initial?.userAgent ?? '');
   const [fetchingIcon, setFetchingIcon] = useState(false);
+  const [fetchingMeta, setFetchingMeta] = useState(false);
   const [error, setError] = useState('');
+  const lastFetchedUrlRef = useRef('');
+
+  // 输入有效链接时，若游戏名（或图标）为空则自动读取网页标题与图标
+  useEffect(() => {
+    const trimmed = url.trim();
+    if (!/^https?:\/\/[^/\s]+\.[^/\s]+/i.test(trimmed)) return;
+    if (trimmed === lastFetchedUrlRef.current) return;
+    if (name.trim() && icon.trim()) return;
+
+    const timer = setTimeout(async () => {
+      try {
+        new URL(trimmed);
+      } catch {
+        return;
+      }
+      lastFetchedUrlRef.current = trimmed;
+      setFetchingMeta(true);
+      try {
+        const meta = await window.cloudGameHub.fetchUrlMeta(trimmed);
+        if (meta) {
+          if (meta.title) {
+            setName((prev) => (prev.trim() ? prev : meta.title!));
+          }
+          if (meta.icon) {
+            setIcon((prev) => (prev.trim() ? prev : meta.icon!));
+          }
+        }
+      } finally {
+        setFetchingMeta(false);
+      }
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [url, name, icon]);
 
   const handleFetchFavicon = async () => {
     if (!url.trim()) return;
@@ -42,25 +83,49 @@ export const GameModal: React.FC<GameModalProps> = ({ initial, onClose, onSave }
     if (dataUrl) setIcon(dataUrl);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError('请输入游戏名称');
-      return;
-    }
+    const trimmedUrl = url.trim();
+    let parsedUrl: URL;
     try {
-      new URL(url.trim());
+      parsedUrl = new URL(trimmedUrl);
     } catch {
       setError('请输入有效的启动 URL（以 http:// 或 https:// 开头）');
+      return;
+    }
+
+    let finalName = name.trim();
+    let finalIcon = icon.trim();
+
+    if (!finalName) {
+      setFetchingMeta(true);
+      try {
+        const meta = await window.cloudGameHub.fetchUrlMeta(trimmedUrl);
+        finalName = meta?.title?.trim() || parsedUrl.hostname;
+        if (!finalIcon && meta?.icon) {
+          finalIcon = meta.icon;
+        }
+      } finally {
+        setFetchingMeta(false);
+      }
+    }
+
+    const duplicated = existingGames.some(
+      (g) =>
+        g.id !== initial?.id &&
+        g.name.trim().toLowerCase() === finalName.toLowerCase()
+    );
+    if (duplicated) {
+      setError(`游戏库中已存在同名游戏「${finalName}」，请修改名称后再保存`);
       return;
     }
 
     const now = Date.now();
     const game: GameConfig = {
       id: initial?.id ?? `game-${now}`,
-      name: name.trim(),
-      url: url.trim(),
-      icon: icon.trim() || undefined,
+      name: finalName,
+      url: trimmedUrl,
+      icon: finalIcon || undefined,
       launchMode,
       width: Math.max(800, Number(width) || 1600),
       height: Math.max(450, Number(height) || 900),
@@ -88,10 +153,12 @@ export const GameModal: React.FC<GameModalProps> = ({ initial, onClose, onSave }
           )}
 
           <div className="form-group">
-            <label className="form-label">游戏名称</label>
+            <label className="form-label">
+              游戏名称（留空则自动读取网页标题{fetchingMeta ? ' · 读取中...' : ''}）
+            </label>
             <input
               className="form-input"
-              placeholder="例如：云·终末地"
+              placeholder="例如：云·终末地（留空自动获取）"
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
