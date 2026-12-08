@@ -70,7 +70,7 @@
 ## 📦 下载与安装
 
 前往 [Releases 页面](https://github.com/Zylvia-lin/CloudGameHub/releases) 下载最新版本：
-- **安装包版（推荐，支持自动更新）**：`CloudGame Hub-<版本号>-x64-nsis.exe`
+- **安装包版（推荐，支持自动更新，安装时可选「仅为当前用户」或「为所有用户」安装及自定义路径）**：`CloudGame Hub-<版本号>-x64-nsis.exe`
 - **绿色免安装便携版**：`CloudGame Hub-<版本号>-x64-Portable.exe`
 
 ---

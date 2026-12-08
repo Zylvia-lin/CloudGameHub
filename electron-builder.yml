@@ -23,10 +23,16 @@ win:
   artifactName: "${productName}-${version}-${arch}-${target}.${ext}"
 nsis:
   oneClick: false
+  perMachine: false
+  allowElevation: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: CloudGame Hub
   deleteAppDataOnUninstall: false
+  installerLanguages:
+    - zh_CN
+    - en_US
+  language: "2052"
 portable:
   artifactName: "${productName}-${version}-${arch}-Portable.${ext}"
