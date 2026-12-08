@@ -86,7 +86,7 @@ jobs:
         run: node scripts/generate-release-notes.mjs
 
       - name: Typecheck, build & package Windows (NSIS + Portable)
-        run: npm run build
+        run: npm run typecheck && npx vite build && npx electron-builder --publish never
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
