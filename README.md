@@ -8,6 +8,13 @@
 
 解决普通浏览器玩网页云游戏（如《云·终末地》等）时的快捷键冲突、鼠标侧键误触、无法纯净全屏与多开串号痛点
 
+<p>
+  <a href="https://github.com/Zylvia-lin/CloudGameHub">GitHub 仓库</a> ·
+  <a href="https://github.com/Zylvia-lin/CloudGameHub/releases">下载最新版</a> ·
+  <a href="https://github.com/Zylvia-lin/CloudGameHub/issues">问题反馈</a> ·
+  <a href="#赞助支持">赞助支持</a>
+</p>
+
 [![Release](https://img.shields.io/github/v/release/Zylvia-lin/CloudGameHub?style=flat-square&color=6366f1)](https://github.com/Zylvia-lin/CloudGameHub/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/Zylvia-lin/CloudGameHub/release.yml?style=flat-square&label=Windows%20Build)](https://github.com/Zylvia-lin/CloudGameHub/actions)
 [![Electron](https://img.shields.io/badge/Electron-35-47848F?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
@@ -15,6 +22,29 @@
 [![License](https://img.shields.io/github/license/Zylvia-lin/CloudGameHub?style=flat-square)](https://github.com/Zylvia-lin/CloudGameHub)
 
 </div>
+
+---
+
+## 赞助支持
+
+本软件**完全免费、开源**，无广告、无任何功能限制。
+
+如果你在使用过程中觉得它确实帮到了你、为你带来了更流畅纯净的云游戏体验，欢迎：
+- 在 GitHub 仓库 [Zylvia-lin/CloudGameHub](https://github.com/Zylvia-lin/CloudGameHub) 点一个 **⭐ Star**；
+- 或者扫描下方二维码请作者喝杯咖啡，你的支持是我持续维护和迭代的动力，非常感谢！
+
+<table>
+  <tr>
+    <td align="center">
+      <b>微信赞赏</b><br />
+      <img src="assets/donate_wechat.png" alt="微信赞赏码" width="200" />
+    </td>
+    <td align="center">
+      <b>支付宝赞赏</b><br />
+      <img src="assets/donate_alipay.png" alt="支付宝赞赏码" width="200" />
+    </td>
+  </tr>
+</table>
 
 ---
 
