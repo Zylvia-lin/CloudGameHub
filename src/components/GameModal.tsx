@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Upload, X } from 'lucide-react';
+import { Gamepad2, Globe, Upload, X } from 'lucide-react';
 import type { GameConfig, LaunchMode } from '../../shared/types';
 
 interface GameModalProps {
@@ -25,6 +25,7 @@ export const GameModal: React.FC<GameModalProps> = ({
   const [name, setName] = useState(initial?.name ?? '');
   const [url, setUrl] = useState(initial?.url ?? 'https://');
   const [icon, setIcon] = useState(initial?.icon ?? '');
+  const [iconError, setIconError] = useState(false);
   const [launchMode, setLaunchMode] = useState<LaunchMode>(initial?.launchMode ?? 'windowed');
   const [width, setWidth] = useState(initial?.width ?? 1600);
   const [height, setHeight] = useState(initial?.height ?? 900);
@@ -178,22 +179,46 @@ export const GameModal: React.FC<GameModalProps> = ({
           <div className="form-group">
             <label className="form-label">游戏图标（自动抓取或本地上传）</label>
             <div className="form-row">
+              <div className="preset-icon" title="图标预览">
+                {icon.trim() && !iconError ? (
+                  <img
+                    src={icon.trim()}
+                    alt="图标预览"
+                    onError={() => setIconError(true)}
+                  />
+                ) : (
+                  <Gamepad2 size={18} />
+                )}
+              </div>
               <input
                 className="form-input"
                 placeholder="图标 URL 或本地图片"
                 value={icon}
-                onChange={(e) => setIcon(e.target.value)}
+                onChange={(e) => {
+                  setIconError(false);
+                  setIcon(e.target.value);
+                }}
               />
               <button
                 type="button"
                 className="btn"
-                onClick={handleFetchFavicon}
+                onClick={async () => {
+                  setIconError(false);
+                  await handleFetchFavicon();
+                }}
                 disabled={fetchingIcon}
               >
                 <Globe size={14} />
                 {fetchingIcon ? '抓取中...' : '抓取 Favicon'}
               </button>
-              <button type="button" className="btn" onClick={handlePickIcon}>
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  setIconError(false);
+                  await handlePickIcon();
+                }}
+              >
                 <Upload size={14} />
                 本地上传
               </button>
