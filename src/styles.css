@@ -85,10 +85,12 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 24px;
+  height: 62px;
+  padding: 0 148px 0 20px;
   background: var(--bg-topbar);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
+  -webkit-app-region: drag;
 }
 
 .brand {
@@ -131,6 +133,7 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
+  -webkit-app-region: no-drag;
 }
 
 .search-box {

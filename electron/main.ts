@@ -264,17 +264,38 @@ function showMainCloseChoice(
   });
 }
 
+function updateTitleBarOverlay(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const dark = isDarkTheme();
+  try {
+    mainWindow.setTitleBarOverlay({
+      color: '#00000000',
+      symbolColor: dark ? '#e2e8f0' : '#0f172a',
+      height: 62,
+    });
+  } catch {
+    // 仅 Windows/Linux 支持 setTitleBarOverlay
+  }
+}
+
 function createMainWindow(): void {
   const iconPath = getAppIconPath();
+  const dark = isDarkTheme();
 
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 760,
-    minWidth: 920,
+    minWidth: 960,
     minHeight: 600,
     title: 'CloudGame Hub',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#070b14' : '#f1f5f9',
+    backgroundColor: dark ? '#070b14' : '#f1f5f9',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: '#00000000',
+      symbolColor: dark ? '#e2e8f0' : '#0f172a',
+      height: 62,
+    },
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -339,6 +360,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('config:save', (_event, next: AppConfig) => {
     const saved = configStore.save(next);
     registerBossKeyShortcut();
+    updateTitleBarOverlay();
     return saved;
   });
 
@@ -479,6 +501,7 @@ app.whenReady().then(() => {
   createMainWindow();
   createTray();
   registerBossKeyShortcut();
+  nativeTheme.on('updated', () => updateTitleBarOverlay());
 
   if (configStore.get().settings.autoCheckUpdate && app.isPackaged) {
     setTimeout(() => {
