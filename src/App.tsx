@@ -287,28 +287,26 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="window-titlebar">
+        <div className="window-titlebar-brand">
+          <img src="./icon.png" alt="CloudGame Hub" className="window-titlebar-icon" />
+          <span className="window-titlebar-title">CloudGame Hub</span>
+          <span className="window-titlebar-ver">v{updateState.currentVersion}</span>
+        </div>
+      </div>
+
       <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">
-            <img src="./icon.png" alt="CloudGame Hub" />
-          </div>
-          <div>
-            <div className="brand-title">CloudGame Hub</div>
-            <div className="brand-sub">通用网页云游戏桌面客户端 · v{updateState.currentVersion}</div>
-          </div>
+        <div className="search-box">
+          <Search size={15} />
+          <input
+            className="search-input"
+            placeholder="搜索游戏 / 官方云游戏库..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
         <div className="topbar-actions">
-          <div className="search-box">
-            <Search size={15} />
-            <input
-              className="search-input"
-              placeholder="搜索游戏 / 官方云游戏库..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
           <button
             className="btn btn-icon"
             onClick={cycleTheme}

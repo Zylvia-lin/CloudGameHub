@@ -80,17 +80,49 @@ select {
   height: 100vh;
 }
 
+.window-titlebar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 144px 0 16px;
+  background: var(--bg-topbar);
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+
+.window-titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.window-titlebar-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.window-titlebar-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.window-titlebar-ver {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 62px;
-  padding: 0 148px 0 20px;
+  padding: 10px 24px 12px;
   background: var(--bg-topbar);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
-  -webkit-app-region: drag;
 }
 
 .brand {
@@ -150,7 +182,7 @@ select {
 }
 
 .search-input {
-  width: 220px;
+  width: 280px;
   padding: 8px 12px 8px 34px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);

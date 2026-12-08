@@ -271,7 +271,7 @@ function updateTitleBarOverlay(): void {
     mainWindow.setTitleBarOverlay({
       color: '#00000000',
       symbolColor: dark ? '#e2e8f0' : '#0f172a',
-      height: 62,
+      height: 36,
     });
   } catch {
     // 仅 Windows/Linux 支持 setTitleBarOverlay
@@ -294,7 +294,7 @@ function createMainWindow(): void {
     titleBarOverlay: {
       color: '#00000000',
       symbolColor: dark ? '#e2e8f0' : '#0f172a',
-      height: 62,
+      height: 36,
     },
     autoHideMenuBar: true,
     webPreferences: {
