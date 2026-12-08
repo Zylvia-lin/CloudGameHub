@@ -61,6 +61,7 @@ function isDarkTheme(): boolean {
 function toggleBossKey(): void {
   if (isBossHidden) {
     isBossHidden = false;
+    createTray();
     gameWindowManager?.restoreAllFromBossKey();
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.show();
@@ -71,6 +72,10 @@ function toggleBossKey(): void {
     gameWindowManager?.hideAllForBossKey();
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.hide();
+    }
+    if (tray) {
+      tray.destroy();
+      tray = null;
     }
   }
 }
@@ -494,7 +499,7 @@ app.on('will-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  if (!isQuitting && tray) return;
+  if (!isQuitting && (tray || isBossHidden)) return;
   gameWindowManager?.dispose();
   if (process.platform !== 'darwin') {
     app.quit();
