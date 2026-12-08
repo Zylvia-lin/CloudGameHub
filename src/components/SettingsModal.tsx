@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Download, Upload, X } from 'lucide-react';
+import { Bug, Download, ExternalLink, Star, Upload, X } from 'lucide-react';
 import type { AppSettings, HotkeyConfig, ThemeMode } from '../../shared/types';
+import { ISSUES_URL, REPO_URL } from '../data/presetCloudGames';
 
 interface SettingsModalProps {
   settings: AppSettings;
@@ -131,6 +132,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button type="button" className="btn" onClick={onExport}>
                 <Download size={14} />
                 导出配置
+              </button>
+            </div>
+          </div>
+
+          <div className="form-group" style={{ paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+            <label className="form-label">项目仓库与问题反馈</label>
+            <div className="form-row">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => window.cloudGameHub.openExternal(REPO_URL)}
+              >
+                <Star size={14} />
+                GitHub 仓库（求 Star）
+                <ExternalLink size={12} style={{ opacity: 0.7 }} />
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => window.cloudGameHub.openExternal(ISSUES_URL)}
+              >
+                <Bug size={14} />
+                反馈 Issue / 建议
+                <ExternalLink size={12} style={{ opacity: 0.7 }} />
               </button>
             </div>
           </div>

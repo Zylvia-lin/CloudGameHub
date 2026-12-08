@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Bug,
   Edit3,
   Gamepad2,
   Monitor,
@@ -9,6 +10,8 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Sparkles,
+  Star,
   Sun,
   Trash2,
   Users,
@@ -25,6 +28,12 @@ import type {
   ThemeMode,
   UpdateState,
 } from '../shared/types';
+import {
+  ISSUES_URL,
+  PRESET_CLOUD_GAMES,
+  REPO_URL,
+  type PresetCloudGame,
+} from './data/presetCloudGames';
 import { GameModal } from './components/GameModal';
 import { ProfileModal } from './components/ProfileModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -128,6 +137,47 @@ export default function App() {
       (g) => g.name.toLowerCase().includes(q) || g.url.toLowerCase().includes(q)
     );
   }, [config, search]);
+
+  // 搜索时匹配内置官方云游戏目录（排除已添加到主界面的游戏）
+  const matchedPresets = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q || !config) return [];
+    const existingUrls = new Set(config.games.map((g) => g.url.replace(/\/+$/, '').toLowerCase()));
+    const existingNames = new Set(config.games.map((g) => g.name.toLowerCase()));
+
+    return PRESET_CLOUD_GAMES.filter((preset) => {
+      const normalizedUrl = preset.url.replace(/\/+$/, '').toLowerCase();
+      if (existingUrls.has(normalizedUrl) || existingNames.has(preset.name.toLowerCase())) {
+        return false;
+      }
+      return (
+        preset.name.toLowerCase().includes(q) ||
+        preset.publisher.toLowerCase().includes(q) ||
+        preset.url.toLowerCase().includes(q) ||
+        preset.keywords.some((kw) => kw.toLowerCase().includes(q))
+      );
+    });
+  }, [config, search]);
+
+  const handleAddPreset = async (preset: PresetCloudGame) => {
+    if (!config) return;
+    const now = Date.now();
+    const newGame: GameConfig = {
+      id: `${preset.id}-${now}`,
+      name: preset.name,
+      url: preset.url,
+      icon: preset.icon,
+      launchMode: 'windowed',
+      width: 1600,
+      height: 900,
+      profiles: [{ id: 'default', name: '默认账号', createdAt: now }],
+      lastUsedProfileId: 'default',
+      createdAt: now,
+    };
+    await persistConfig({ ...config, games: [...config.games, newGame] });
+    setSelectedProfiles((prev) => ({ ...prev, [newGame.id]: 'default' }));
+    showToast(`已将「${preset.name}」添加到主界面`);
+  };
 
   const handleSaveGame = async (game: GameConfig) => {
     if (!config) return;
@@ -248,29 +298,30 @@ export default function App() {
             <Search size={15} />
             <input
               className="search-input"
-              placeholder="搜索云游戏..."
+              placeholder="搜索游戏 / 官方云游戏库..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
           <button
-            className="btn"
+            className="btn btn-icon"
             onClick={cycleTheme}
-            title="切换配色（跟随系统 / 暗黑 / 浅色）"
+            title={`当前配色：${
+              config?.settings.theme === 'light'
+                ? '浅色模式'
+                : config?.settings.theme === 'dark'
+                ? '暗黑模式'
+                : '跟随系统'
+            }（点击切换）`}
           >
             {config?.settings.theme === 'light' ? (
-              <Sun size={15} />
+              <Sun size={16} />
             ) : config?.settings.theme === 'dark' ? (
-              <Moon size={15} />
+              <Moon size={16} />
             ) : (
-              <Monitor size={15} />
+              <Monitor size={16} />
             )}
-            {config?.settings.theme === 'light'
-              ? '浅色'
-              : config?.settings.theme === 'dark'
-              ? '暗黑'
-              : '跟随系统'}
           </button>
 
           <button
@@ -338,106 +389,186 @@ export default function App() {
           </section>
         )}
 
-        {filteredGames.length === 0 ? (
+        {filteredGames.length === 0 && matchedPresets.length === 0 ? (
           <div className="empty-state">
             <Gamepad2 size={44} style={{ opacity: 0.45 }} />
-            <h3>暂无云游戏</h3>
-            <p>点击右上角「添加游戏」即可配置你的第一个网页云游戏。</p>
+            <h3>{search.trim() ? '未找到匹配的云游戏' : '暂无云游戏'}</h3>
+            <p>
+              {search.trim()
+                ? '可尝试搜索「原神」「星铁」「绝区零」「鸣潮」「恋与深空」等官方云游戏，或点击右上角手动添加。'
+                : '点击右上角「添加游戏」或直接在搜索框搜索官方云游戏快速添加。'}
+            </p>
           </div>
         ) : (
-          <div className="games-grid">
-            {filteredGames.map((game) => {
-              const currentProfileId =
-                selectedProfiles[game.id] || game.profiles[0]?.id || 'default';
-              return (
-                <div className="game-card" key={game.id}>
-                  <div className="game-card-top">
-                    <div className="game-icon">
-                      {game.icon ? (
-                        <img
-                          src={game.icon}
-                          alt={game.name}
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <Gamepad2 size={24} />
-                      )}
-                    </div>
-                    <div className="game-meta">
-                      <div className="game-name">{game.name}</div>
-                      <div className="game-url" title={game.url}>
-                        {game.url}
+          <>
+            {filteredGames.length > 0 && (
+              <div className="games-grid">
+                {filteredGames.map((game) => {
+                  const currentProfileId =
+                    selectedProfiles[game.id] || game.profiles[0]?.id || 'default';
+                  return (
+                    <div className="game-card" key={game.id}>
+                      <div className="game-card-top">
+                        <div className="game-icon">
+                          {game.icon ? (
+                            <img
+                              src={game.icon}
+                              alt={game.name}
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <Gamepad2 size={24} />
+                          )}
+                        </div>
+                        <div className="game-meta">
+                          <div className="game-name">{game.name}</div>
+                          <div className="game-url" title={game.url}>
+                            {game.url}
+                          </div>
+                          <div className="game-tags">
+                            <span className="tag tag-accent">
+                              {game.launchMode === 'borderless'
+                                ? '无边框全屏'
+                                : `${game.width}×${game.height}`}
+                            </span>
+                            <span className="tag">{game.profiles.length} 个账号实例</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="game-tags">
-                        <span className="tag tag-accent">
-                          {game.launchMode === 'borderless'
-                            ? '无边框全屏'
-                            : `${game.width}×${game.height}`}
-                        </span>
-                        <span className="tag">{game.profiles.length} 个账号实例</span>
+
+                      <div className="game-card-controls">
+                        <select
+                          className="select-input"
+                          value={currentProfileId}
+                          onChange={(e) =>
+                            setSelectedProfiles((prev) => ({
+                              ...prev,
+                              [game.id]: e.target.value,
+                            }))
+                          }
+                        >
+                          {game.profiles.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => handleLaunch(game.id, currentProfileId)}
+                        >
+                          <Play size={14} />
+                          启动
+                        </button>
+                      </div>
+
+                      <div className="game-card-footer">
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => setProfileGameId(game.id)}
+                        >
+                          <Users size={13} />
+                          多开 / 账号管理
+                        </button>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            title="编辑游戏"
+                            onClick={() => setEditingGame(game)}
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            title="删除游戏"
+                            onClick={() => handleDeleteGame(game)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  );
+                })}
+              </div>
+            )}
 
-                  <div className="game-card-controls">
-                    <select
-                      className="select-input"
-                      value={currentProfileId}
-                      onChange={(e) =>
-                        setSelectedProfiles((prev) => ({
-                          ...prev,
-                          [game.id]: e.target.value,
-                        }))
-                      }
-                    >
-                      {game.profiles.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      className="btn btn-primary"
-                      onClick={() => handleLaunch(game.id, currentProfileId)}
-                    >
-                      <Play size={14} />
-                      启动
-                    </button>
-                  </div>
-
-                  <div className="game-card-footer">
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => setProfileGameId(game.id)}
-                    >
-                      <Users size={13} />
-                      多开 / 账号管理
-                    </button>
-                    <div style={{ display: 'flex', gap: 4 }}>
-                      <button
-                        className="btn btn-ghost btn-sm"
-                        title="编辑游戏"
-                        onClick={() => setEditingGame(game)}
-                      >
-                        <Edit3 size={14} />
-                      </button>
-                      <button
-                        className="btn btn-ghost btn-sm"
-                        title="删除游戏"
-                        onClick={() => handleDeleteGame(game)}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
+            {matchedPresets.length > 0 && (
+              <section className="preset-section">
+                <div className="preset-header">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Sparkles size={14} style={{ color: 'var(--accent)' }} />
+                    内置官方网页云游戏推荐（点击添加到主界面）
+                  </span>
+                  <span>匹配 {matchedPresets.length} 款</span>
                 </div>
-              );
-            })}
-          </div>
+                <div className="preset-grid">
+                  {matchedPresets.map((preset) => (
+                    <div className="preset-card" key={preset.id}>
+                      <div className="preset-card-info">
+                        <div className="preset-icon">
+                          <img
+                            src={preset.icon}
+                            alt={preset.name}
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 14, fontWeight: 600 }}>{preset.name}</div>
+                          <div
+                            style={{
+                              fontSize: 11,
+                              color: 'var(--text-muted)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {preset.publisher} · {preset.url}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => handleAddPreset(preset)}
+                      >
+                        <Plus size={13} />
+                        添加
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </main>
+
+      <footer className="footer-bar">
+        <span>提示：在顶部搜索框可搜索内置官方云游戏（如原神、星铁、绝区零、鸣潮等）一键添加</span>
+        <div className="footer-links">
+          <button
+            className="btn btn-ghost btn-sm"
+            title="前往 GitHub 仓库点 Star"
+            onClick={() => window.cloudGameHub.openExternal(REPO_URL)}
+          >
+            <Star size={14} />
+            Star
+          </button>
+          <button
+            className="btn btn-ghost btn-sm"
+            title="提交 Bug 反馈或功能建议"
+            onClick={() => window.cloudGameHub.openExternal(ISSUES_URL)}
+          >
+            <Bug size={14} />
+            反馈 Issue
+          </button>
+        </div>
+      </footer>
 
       {editingGame !== undefined && (
         <GameModal

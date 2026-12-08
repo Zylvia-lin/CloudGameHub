@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AppConfig } from '../shared/types';
@@ -170,6 +170,11 @@ function registerIpcHandlers(): void {
   );
 
   ipcMain.handle('app:version', () => app.getVersion());
+  ipcMain.handle('app:open-external', async (_event, url: string) => {
+    if (/^https?:\/\//i.test(url)) {
+      await shell.openExternal(url);
+    }
+  });
   ipcMain.handle('updater:check', () => updater.checkForUpdates());
   ipcMain.handle('updater:download', () => updater.downloadUpdate());
   ipcMain.handle('updater:install', () => updater.quitAndInstall());

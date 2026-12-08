@@ -84,6 +84,7 @@ export interface CloudGameHubAPI {
   clearProfileSession: (gameId: string, profileId: string) => Promise<{ ok: boolean; error?: string }>;
 
   getAppVersion: () => Promise<string>;
+  openExternal: (url: string) => Promise<void>;
   checkForUpdates: () => Promise<void>;
   downloadUpdate: () => Promise<void>;
   quitAndInstallUpdate: () => Promise<void>;

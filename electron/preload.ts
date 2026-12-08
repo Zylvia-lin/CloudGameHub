@@ -19,6 +19,7 @@ const api: CloudGameHubAPI = {
     ipcRenderer.invoke('game:clear-session', gameId, profileId),
 
   getAppVersion: () => ipcRenderer.invoke('app:version'),
+  openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
   downloadUpdate: () => ipcRenderer.invoke('updater:download'),
   quitAndInstallUpdate: () => ipcRenderer.invoke('updater:install'),
