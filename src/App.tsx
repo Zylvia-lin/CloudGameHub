@@ -50,6 +50,8 @@ export default function App() {
   const [profileGameId, setProfileGameId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showUpdate, setShowUpdate] = useState(false);
+  const [draggedGameId, setDraggedGameId] = useState<string | null>(null);
+  const [dragOverGameId, setDragOverGameId] = useState<string | null>(null);
 
   const [updateState, setUpdateState] = useState<UpdateState>({
     status: 'idle',
@@ -177,6 +179,17 @@ export default function App() {
     await persistConfig({ ...config, games: [...config.games, newGame] });
     setSelectedProfiles((prev) => ({ ...prev, [newGame.id]: 'default' }));
     showToast(`已将「${preset.name}」添加到主界面`);
+  };
+
+  const handleReorderGames = async (sourceId: string, targetId: string) => {
+    if (!config || sourceId === targetId) return;
+    const list = [...config.games];
+    const fromIdx = list.findIndex((g) => g.id === sourceId);
+    const toIdx = list.findIndex((g) => g.id === targetId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const [moved] = list.splice(fromIdx, 1);
+    list.splice(toIdx, 0, moved);
+    await persistConfig({ ...config, games: list });
   };
 
   const handleSaveGame = async (game: GameConfig) => {
@@ -409,8 +422,49 @@ export default function App() {
                 {filteredGames.map((game) => {
                   const currentProfileId =
                     selectedProfiles[game.id] || game.profiles[0]?.id || 'default';
+                  const canDrag = !search.trim();
+                  const isDragging = draggedGameId === game.id;
+                  const isDragOver = dragOverGameId === game.id && draggedGameId !== game.id;
                   return (
-                    <div className="game-card" key={game.id}>
+                    <div
+                      className={`game-card${canDrag ? ' is-draggable' : ''}${
+                        isDragging ? ' is-dragging' : ''
+                      }${isDragOver ? ' is-drag-over' : ''}`}
+                      key={game.id}
+                      draggable={canDrag}
+                      onDragStart={(e) => {
+                        if (!canDrag) return;
+                        setDraggedGameId(game.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', game.id);
+                      }}
+                      onDragOver={(e) => {
+                        if (!canDrag || !draggedGameId) return;
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverGameId !== game.id) {
+                          setDragOverGameId(game.id);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverGameId === game.id) {
+                          setDragOverGameId(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const sourceId = draggedGameId || e.dataTransfer.getData('text/plain');
+                        if (sourceId && sourceId !== game.id) {
+                          handleReorderGames(sourceId, game.id);
+                        }
+                        setDraggedGameId(null);
+                        setDragOverGameId(null);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedGameId(null);
+                        setDragOverGameId(null);
+                      }}
+                    >
                       <div className="game-card-top">
                         <div className="game-icon">
                           {game.icon ? (
