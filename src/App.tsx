@@ -44,6 +44,7 @@ export default function App() {
   const [instances, setInstances] = useState<RunningInstance[]>([]);
   const [selectedProfiles, setSelectedProfiles] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<'mine' | 'library'>('mine');
   const [toast, setToast] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
@@ -145,6 +146,29 @@ export default function App() {
       (g) => g.name.toLowerCase().includes(q) || g.url.toLowerCase().includes(q)
     );
   }, [config, search]);
+
+  // 游戏库标签页：展示全部内置官方云游戏（支持顶部搜索框过滤）
+  const libraryPresets = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return PRESET_CLOUD_GAMES;
+    return PRESET_CLOUD_GAMES.filter(
+      (preset) =>
+        preset.name.toLowerCase().includes(q) ||
+        preset.publisher.toLowerCase().includes(q) ||
+        preset.url.toLowerCase().includes(q) ||
+        preset.keywords.some((kw) => kw.toLowerCase().includes(q))
+    );
+  }, [search]);
+
+  const isPresetAdded = (preset: PresetCloudGame) => {
+    if (!config) return false;
+    const normalizedUrl = preset.url.replace(/\/+$/, '').toLowerCase();
+    return config.games.some(
+      (g) =>
+        g.url.replace(/\/+$/, '').toLowerCase() === normalizedUrl ||
+        g.name.toLowerCase() === preset.name.toLowerCase()
+    );
+  };
 
   // 搜索时匹配内置官方云游戏目录（排除已添加到主界面的游戏）
   const matchedPresets = useMemo(() => {
@@ -438,7 +462,81 @@ export default function App() {
           </section>
         )}
 
-        {filteredGames.length === 0 && matchedPresets.length === 0 ? (
+        <div className="tabs-bar">
+          <button
+            className={`tab-btn${activeTab === 'mine' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('mine')}
+          >
+            我的
+            <span className="tab-count">{config?.games.length ?? 0}</span>
+          </button>
+          <button
+            className={`tab-btn${activeTab === 'library' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('library')}
+          >
+            游戏库
+            <span className="tab-count">{PRESET_CLOUD_GAMES.length}</span>
+          </button>
+        </div>
+
+        {activeTab === 'library' ? (
+          libraryPresets.length === 0 ? (
+            <div className="empty-state">
+              <Gamepad2 size={44} style={{ opacity: 0.45 }} />
+              <h3>未找到匹配的官方云游戏</h3>
+              <p>可以尝试更换关键词，或点击右上角「添加游戏」手动添加任意网页云游戏。</p>
+            </div>
+          ) : (
+            <div className="preset-grid">
+              {libraryPresets.map((preset) => {
+                const added = isPresetAdded(preset);
+                return (
+                  <div className="preset-card" key={preset.id}>
+                    <div className="preset-card-info">
+                      <div className="preset-icon">
+                        <img
+                          src={preset.icon}
+                          alt={preset.name}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600 }}>{preset.name}</div>
+                        <div
+                          style={{
+                            fontSize: 11,
+                            color: 'var(--text-muted)',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {preset.publisher} · {preset.url}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      className={`btn btn-sm${added ? '' : ' btn-primary'}`}
+                      disabled={added}
+                      onClick={() => handleAddPreset(preset)}
+                    >
+                      {added ? (
+                        '已添加'
+                      ) : (
+                        <>
+                          <Plus size={13} />
+                          添加
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        ) : filteredGames.length === 0 && matchedPresets.length === 0 ? (
           <div className="empty-state">
             <Gamepad2 size={44} style={{ opacity: 0.45 }} />
             <h3>{search.trim() ? '未找到匹配的云游戏' : '暂无云游戏'}</h3>
