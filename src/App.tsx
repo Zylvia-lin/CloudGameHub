@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Cloud,
   Edit3,
   Gamepad2,
   Monitor,
+  Moon,
   Play,
   Plus,
   RefreshCw,
   Search,
   Settings,
+  Sun,
   Trash2,
   Users,
   Volume2,
@@ -21,6 +22,7 @@ import type {
   GameConfig,
   GameProfile,
   RunningInstance,
+  ThemeMode,
   UpdateState,
 } from '../shared/types';
 import { GameModal } from './components/GameModal';
@@ -80,6 +82,38 @@ export default function App() {
       unsubUpdate();
     };
   }, []);
+
+  // 应用界面配色主题（默认跟随系统）
+  useEffect(() => {
+    const mode: ThemeMode = config?.settings.theme ?? 'system';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = () => {
+      const resolved = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode;
+      document.documentElement.setAttribute('data-theme', resolved);
+    };
+
+    applyTheme();
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [config?.settings.theme]);
+
+  const cycleTheme = async () => {
+    if (!config) return;
+    const order: ThemeMode[] = ['system', 'dark', 'light'];
+    const current = config.settings.theme ?? 'system';
+    const nextTheme = order[(order.indexOf(current) + 1) % order.length];
+    await persistConfig({
+      ...config,
+      settings: { ...config.settings, theme: nextTheme },
+    });
+    const labels: Record<ThemeMode, string> = {
+      system: '跟随系统',
+      dark: '暗黑模式',
+      light: '浅色模式',
+    };
+    showToast(`已切换配色：${labels[nextTheme]}`);
+  };
 
   const persistConfig = async (next: AppConfig) => {
     const saved = await window.cloudGameHub.saveConfig(next);
@@ -201,7 +235,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-icon">
-            <Cloud size={22} />
+            <img src="./icon.png" alt="CloudGame Hub" />
           </div>
           <div>
             <div className="brand-title">CloudGame Hub</div>
@@ -219,6 +253,25 @@ export default function App() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+
+          <button
+            className="btn"
+            onClick={cycleTheme}
+            title="切换配色（跟随系统 / 暗黑 / 浅色）"
+          >
+            {config?.settings.theme === 'light' ? (
+              <Sun size={15} />
+            ) : config?.settings.theme === 'dark' ? (
+              <Moon size={15} />
+            ) : (
+              <Monitor size={15} />
+            )}
+            {config?.settings.theme === 'light'
+              ? '浅色'
+              : config?.settings.theme === 'dark'
+              ? '暗黑'
+              : '跟随系统'}
+          </button>
 
           <button
             className="btn"

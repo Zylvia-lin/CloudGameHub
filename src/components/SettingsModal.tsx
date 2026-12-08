@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Download, Upload, X } from 'lucide-react';
-import type { AppSettings, HotkeyConfig } from '../../shared/types';
+import type { AppSettings, HotkeyConfig, ThemeMode } from '../../shared/types';
 
 interface SettingsModalProps {
   settings: AppSettings;
@@ -58,6 +58,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="modal-body">
+          <div className="toggle-row">
+            <div>
+              <div className="toggle-info-title">界面配色主题</div>
+              <div className="toggle-info-desc">默认跟随系统暗黑/浅色模式，也可手动切换</div>
+            </div>
+            <select
+              className="select-input"
+              style={{ flex: '0 0 130px' }}
+              value={draft.theme}
+              onChange={(e) => setDraft({ ...draft, theme: e.target.value as ThemeMode })}
+            >
+              <option value="system">跟随系统</option>
+              <option value="dark">暗黑模式</option>
+              <option value="light">浅色模式</option>
+            </select>
+          </div>
+
           <div className="toggle-row">
             <div>
               <div className="toggle-info-title">关闭游戏窗口前二次确认</div>

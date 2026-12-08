@@ -6,6 +6,7 @@ import type { AppConfig, AppSettings, GameConfig } from '../shared/types';
 export const DEFAULT_SETTINGS: AppSettings = {
   confirmOnClose: true,
   autoCheckUpdate: true,
+  theme: 'system',
   hotkeys: {
     toggleFullscreen: 'Ctrl+Shift+F11',
     toggleMute: 'Ctrl+Shift+M',
@@ -73,6 +74,12 @@ export class ConfigStore {
         typeof raw.settings?.autoCheckUpdate === 'boolean'
           ? raw.settings.autoCheckUpdate
           : DEFAULT_SETTINGS.autoCheckUpdate,
+      theme:
+        raw.settings?.theme === 'dark' ||
+        raw.settings?.theme === 'light' ||
+        raw.settings?.theme === 'system'
+          ? raw.settings.theme
+          : DEFAULT_SETTINGS.theme,
       hotkeys: {
         toggleFullscreen:
           raw.settings?.hotkeys?.toggleFullscreen || DEFAULT_SETTINGS.hotkeys.toggleFullscreen,

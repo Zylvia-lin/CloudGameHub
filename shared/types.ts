@@ -1,4 +1,5 @@
 export type LaunchMode = 'windowed' | 'borderless';
+export type ThemeMode = 'system' | 'dark' | 'light';
 
 export interface GameProfile {
   id: string;
@@ -30,6 +31,7 @@ export interface HotkeyConfig {
 export interface AppSettings {
   confirmOnClose: boolean;
   autoCheckUpdate: boolean;
+  theme: ThemeMode;
   hotkeys: HotkeyConfig;
 }
 

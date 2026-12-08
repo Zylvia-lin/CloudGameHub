@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AppConfig } from '../shared/types';
@@ -21,13 +21,18 @@ let gameWindowManager: GameWindowManager;
 let updater: AppAutoUpdater;
 
 function createMainWindow(): void {
+  const iconPath = app.isPackaged
+    ? path.join(__dirname, '../dist/icon.png')
+    : path.join(__dirname, '../public/icon.png');
+
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 760,
     minWidth: 920,
     minHeight: 600,
     title: 'CloudGame Hub',
-    backgroundColor: '#020617',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#070b14' : '#f1f5f9',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
