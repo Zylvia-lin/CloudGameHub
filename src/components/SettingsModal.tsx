@@ -136,6 +136,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
+          <div className="form-group" style={{ paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+            <label className="form-label">赞助支持（免费开源 · 请作者喝杯咖啡）</label>
+            <div className="donate-grid">
+              <div className="donate-card">
+                <img src="./donate_wechat.png" alt="微信赞赏码" />
+                <span>微信赞赏</span>
+              </div>
+              <div className="donate-card">
+                <img src="./donate_alipay.png" alt="支付宝赞赏码" />
+                <span>支付宝赞赏</span>
+              </div>
+            </div>
+          </div>
+
           <div className="form-group" style={{ paddingTop: 6, borderTop: '1px solid var(--border)' }}>
             <label className="form-label">项目仓库与问题反馈</label>
             <div className="form-row">
