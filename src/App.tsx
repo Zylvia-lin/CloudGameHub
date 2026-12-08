@@ -269,6 +269,11 @@ export default function App() {
       showToast(`导入失败：${res.error}`);
     } else if (res.config) {
       setConfig(res.config);
+      const map: Record<string, string> = {};
+      for (const g of res.config.games) {
+        map[g.id] = g.lastUsedProfileId || g.profiles[0]?.id || 'default';
+      }
+      setSelectedProfiles(map);
       showToast('配置已导入并生效');
     }
   };

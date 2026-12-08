@@ -1,4 +1,6 @@
-import { BrowserWindow, nativeTheme, powerSaveBlocker, session } from 'electron';
+import { app, BrowserWindow, nativeTheme, powerSaveBlocker, session } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { GameConfig, GameProfile, RunningInstance } from '../shared/types';
 import type { ConfigStore } from './configStore';
 import { attachGameInputGuard } from './inputGuard';
@@ -277,6 +279,9 @@ export class GameWindowManager {
 
       const isBorderless = game.launchMode === 'borderless';
       const title = `${game.name} - ${profile.name}`;
+      const iconPath = app.isPackaged
+        ? path.join(__dirname, '../dist/icon.png')
+        : path.join(__dirname, '../public/icon.png');
 
       const win = new BrowserWindow({
         width: game.width || 1600,
@@ -284,6 +289,7 @@ export class GameWindowManager {
         minWidth: 800,
         minHeight: 450,
         title,
+        icon: fs.existsSync(iconPath) ? iconPath : undefined,
         backgroundColor: '#000000',
         autoHideMenuBar: true,
         fullscreen: isBorderless,
@@ -402,6 +408,8 @@ export class GameWindowManager {
   close(windowId: number): void {
     const item = this.windows.get(windowId);
     if (!item || item.win.isDestroyed()) return;
+    if (item.win.isMinimized()) item.win.restore();
+    item.win.focus();
     item.win.close();
   }
 

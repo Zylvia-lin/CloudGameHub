@@ -15,6 +15,19 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+// 单实例锁：避免重复打开多个主启动器窗口导致配置冲突
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
+
 let mainWindow: BrowserWindow | null = null;
 let configStore: ConfigStore;
 let gameWindowManager: GameWindowManager;
@@ -133,7 +146,7 @@ function registerIpcHandlers(): void {
             /<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["']([^"']+)["']/i
           );
           if (match && match[1]) {
-            return new URL(match[1], parsed.origin).toString();
+            return new URL(match[1], rawUrl).toString();
           }
         }
       } catch {
