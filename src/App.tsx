@@ -53,7 +53,7 @@ export default function App() {
 
   const [updateState, setUpdateState] = useState<UpdateState>({
     status: 'idle',
-    currentVersion: '1.0.0',
+    currentVersion: '0.1.0',
   });
 
   const showToast = (msg: string) => {

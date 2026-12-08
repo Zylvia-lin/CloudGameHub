@@ -1,6 +1,6 @@
 {
   "name": "cloudgame-hub",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "基于 Electron 的通用网页云游戏桌面客户端（防误触、多开会话隔离、自动更新）",
   "main": "dist-electron/main.js",
   "author": "Zylvia-lin",

@@ -6,8 +6,17 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
+      bump:
+        description: '自动递增版本号类型（未手填版本号时生效，首次发布默认 0.1.0）'
+        required: false
+        type: choice
+        default: 'patch'
+        options:
+          - patch
+          - minor
+          - major
       version:
-        description: '发布版本号（如 1.0.1，留空则使用 package.json 中的版本）'
+        description: '手动指定版本号（如 0.2.0，留空则自动递增）'
         required: false
         default: ''
 
@@ -38,18 +47,36 @@ jobs:
         shell: pwsh
         run: |
           $inputVer = "${{ github.event.inputs.version }}".Trim()
+          $bump = "${{ github.event.inputs.bump }}".Trim()
+          if ($bump -eq "") { $bump = "patch" }
+
           if ($inputVer -ne "") {
-            $cleanVer = $inputVer.TrimStart('v')
-            npm version $cleanVer --no-git-tag-version
-            $ver = $cleanVer
+            $ver = $inputVer.TrimStart('v')
           } elseif ("${{ github.ref_type }}" -eq "tag") {
             $ver = "${{ github.ref_name }}".TrimStart('v')
-            npm version $ver --no-git-tag-version --allow-same-version
           } else {
-            $pkg = Get-Content package.json -Raw | ConvertFrom-Json
-            $ver = $pkg.version
+            $latestTag = git tag --list "v*" --sort=-v:refname | Select-Object -First 1
+            if ([string]::IsNullOrWhiteSpace($latestTag)) {
+              $ver = "0.1.0"
+            } else {
+              $parts = $latestTag.TrimStart('v').Split('.')
+              $maj = [int]$parts[0]
+              $min = [int]$parts[1]
+              $pat = [int]$parts[2]
+              if ($bump -eq "major") {
+                $maj += 1; $min = 0; $pat = 0
+              } elseif ($bump -eq "minor") {
+                $min += 1; $pat = 0
+              } else {
+                $pat += 1
+              }
+              $ver = "$maj.$min.$pat"
+            }
           }
+
+          npm version $ver --no-git-tag-version --allow-same-version
           $tag = "v$ver"
+          echo "Resolved version: $ver (tag: $tag)"
           echo "version=$ver" >> $env:GITHUB_OUTPUT
           echo "tag=$tag" >> $env:GITHUB_OUTPUT
 
