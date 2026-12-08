@@ -152,12 +152,17 @@ export class ConfigStore {
     return def;
   }
 
+  private writeQueue: Promise<void> = Promise.resolve();
+
   private writeToDisk(config: AppConfig): void {
     const dir = path.dirname(this.filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(this.filePath, JSON.stringify(config, null, 2), 'utf-8');
+    const payload = JSON.stringify(config, null, 2);
+    this.writeQueue = this.writeQueue
+      .then(async () => {
+        await fs.promises.mkdir(dir, { recursive: true });
+        await fs.promises.writeFile(this.filePath, payload, 'utf-8');
+      })
+      .catch(() => {});
   }
 
   get(): AppConfig {

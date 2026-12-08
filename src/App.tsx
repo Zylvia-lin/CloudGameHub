@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bug,
   Edit3,
@@ -65,10 +65,16 @@ export default function App() {
     currentVersion: '0.1.0',
   });
 
+  const toastTimerRef = useRef<number | null>(null);
+
   const showToast = (msg: string, duration = 2800) => {
     setToast(msg);
-    setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
     }, duration);
   };
 
@@ -134,6 +140,7 @@ export default function App() {
   };
 
   const persistConfig = async (next: AppConfig) => {
+    setConfig(next);
     const saved = await window.cloudGameHub.saveConfig(next);
     setConfig(saved);
   };
@@ -259,11 +266,11 @@ export default function App() {
       title: '删除游戏确认',
       message: `确定要从游戏库删除「${game.name}」吗？`,
       confirmText: '确认删除',
-      onConfirm: async () => {
+      onConfirm: () => {
         const games = config.games.filter((g) => g.id !== game.id);
-        await persistConfig({ ...config, games });
         setConfirmDialog(null);
         showToast(`已删除「${game.name}」`, 10000);
+        void persistConfig({ ...config, games });
       },
     });
   };

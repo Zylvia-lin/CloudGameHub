@@ -358,9 +358,14 @@ function registerIpcHandlers(): void {
   ipcMain.handle('config:get', () => configStore.get());
 
   ipcMain.handle('config:save', (_event, next: AppConfig) => {
+    const prev = configStore.get();
     const saved = configStore.save(next);
-    registerBossKeyShortcut();
-    updateTitleBarOverlay();
+    if (prev.settings.bossKey !== saved.settings.bossKey) {
+      registerBossKeyShortcut();
+    }
+    if (prev.settings.theme !== saved.settings.theme) {
+      updateTitleBarOverlay();
+    }
     return saved;
   });
 

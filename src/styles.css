@@ -122,7 +122,6 @@ select {
   padding: 10px 24px 12px;
   background: var(--bg-topbar);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
 }
 
 .brand {
@@ -520,7 +519,6 @@ select {
   position: fixed;
   inset: 0;
   background: var(--bg-modal-backdrop);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
