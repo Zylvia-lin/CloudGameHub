@@ -45,6 +45,12 @@ export default function App() {
   const [selectedProfiles, setSelectedProfiles] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmText: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   const [editingGame, setEditingGame] = useState<GameConfig | null | undefined>(undefined);
   const [profileGameId, setProfileGameId] = useState<string | null>(null);
@@ -58,11 +64,11 @@ export default function App() {
     currentVersion: '0.1.0',
   });
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, duration = 2800) => {
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 2800);
+    }, duration);
   };
 
   useEffect(() => {
@@ -208,12 +214,19 @@ export default function App() {
     showToast(exists ? `已更新「${game.name}」` : `已添加「${game.name}」`);
   };
 
-  const handleDeleteGame = async (game: GameConfig) => {
+  const handleDeleteGame = (game: GameConfig) => {
     if (!config) return;
-    if (!window.confirm(`确定要从游戏库删除「${game.name}」吗？`)) return;
-    const games = config.games.filter((g) => g.id !== game.id);
-    await persistConfig({ ...config, games });
-    showToast(`已删除「${game.name}」`);
+    setConfirmDialog({
+      title: '删除游戏确认',
+      message: `确定要从游戏库删除「${game.name}」吗？`,
+      confirmText: '确认删除',
+      onConfirm: async () => {
+        const games = config.games.filter((g) => g.id !== game.id);
+        await persistConfig({ ...config, games });
+        setConfirmDialog(null);
+        showToast(`已删除「${game.name}」`, 10000);
+      },
+    });
   };
 
   const handleUpdateProfiles = async (gameId: string, profiles: GameProfile[]) => {
@@ -249,16 +262,21 @@ export default function App() {
     }
   };
 
-  const handleClearSession = async (gameId: string, profileId: string, profileName: string) => {
-    if (!window.confirm(`确定清理账号「${profileName}」的缓存与登录态吗？清理后需要重新登录。`)) {
-      return;
-    }
-    const res = await window.cloudGameHub.clearProfileSession(gameId, profileId);
-    if (res.ok) {
-      showToast(`已清理「${profileName}」的缓存与登录态`);
-    } else {
-      showToast(`清理失败：${res.error}`);
-    }
+  const handleClearSession = (gameId: string, profileId: string, profileName: string) => {
+    setConfirmDialog({
+      title: '清理账号缓存确认',
+      message: `确定清理账号「${profileName}」的缓存与登录态吗？清理后需要重新登录。`,
+      confirmText: '确认清理',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        const res = await window.cloudGameHub.clearProfileSession(gameId, profileId);
+        if (res.ok) {
+          showToast(`已清理「${profileName}」的缓存与登录态`);
+        } else {
+          showToast(`清理失败：${res.error}`);
+        }
+      },
+    });
   };
 
   const handleSaveSettings = async (settings: AppSettings) => {
@@ -666,7 +684,45 @@ export default function App() {
         />
       )}
 
-      {toast && <div className="toast">{toast}</div>}
+      {confirmDialog && (
+        <div className="modal-backdrop" onClick={() => setConfirmDialog(null)}>
+          <div className="modal" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title">{confirmDialog.title}</div>
+              <button className="btn btn-ghost" onClick={() => setConfirmDialog(null)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                {confirmDialog.message}
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn" onClick={() => setConfirmDialog(null)}>
+                取消
+              </button>
+              <button className="btn btn-danger" onClick={confirmDialog.onConfirm}>
+                {confirmDialog.confirmText}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span>{toast}</span>
+          <button
+            className="btn btn-ghost btn-sm"
+            style={{ padding: 2 }}
+            onClick={() => setToast(null)}
+            title="关闭提示"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
