@@ -139,8 +139,8 @@ export const GameModal: React.FC<GameModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+    <div className="modal-backdrop">
+      <form className="modal" onSubmit={handleSubmit}>
         <div className="modal-header">
           <div className="modal-title">{initial ? '编辑云游戏' : '添加云游戏'}</div>
           <button type="button" className="btn btn-ghost" onClick={onClose}>
