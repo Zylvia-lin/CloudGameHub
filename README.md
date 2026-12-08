@@ -1,40 +1,130 @@
-# CloudGame Hub
+<div align="center">
 
-基于 **Electron + TypeScript + Vite + React** 的 Windows 通用网页云游戏桌面客户端。
+# ☁️ CloudGame Hub
 
-## 核心特性
-- **游戏库管理**：内置《云·终末地》示例，支持自定义添加/编辑/删除云游戏、自动抓取 Favicon 或上传本地图标、自定义启动模式（窗口化/无边框全屏）、分辨率与 User-Agent，支持配置 JSON 导入/导出。
-- **多开与独立账号会话隔离**：基于 `session.fromPartition('persist:<gameId>_<profileId>')`，支持同游戏多账号同时多开不串号，支持一键清理指定账号缓存/登录态。
-- **游戏防误触容器**：
-  - 拦截 `F5`、`Ctrl+R`、`Ctrl+W`、`Ctrl+T/N/L/F/P/S`、`Alt+Left/Right`、`Ctrl+滚轮`、`F11` 等浏览器干扰快捷键，同时完整透传 `WASD`、`Shift`、`Ctrl`、`Alt`、`Tab`、`Esc`、`F1-F12` 等游戏按键。
-  - 拦截鼠标侧键前进/后退、禁用默认右键菜单（保留游戏内右键）、禁用双指缩放、阻止弹窗、关闭前二次确认。
-  - 放行 Pointer Lock、Fullscreen、Gamepad、WebRTC 硬件加速解码、音频与剪贴板权限，并在游戏运行期间自动开启 `powerSaveBlocker` 防休眠。
-- **轻量客户端热键**（可在设置中自定义）：
-  - `Ctrl+Shift+F11`：切换全屏 / 窗口
-  - `Ctrl+Shift+M`：静音 / 取消静音
-  - `Ctrl+Shift+R`：强制重载当前游戏
-  - `Ctrl+Shift+D`：打开 / 关闭 DevTools
-- **自动更新 & GitHub Actions 一键构建**：
-  - 集成 `electron-updater` 对接 GitHub Releases，客户端内逐行展示新版本的 **✨ 新增功能** 与 **🐛 Bug 修复**。
-  - 支持在 GitHub Actions 页面一键触发 `Build & Release Windows` 或推送 `v*` 标签自动构建 NSIS 安装包与 Portable 免安装版。
+**基于 Electron 的 Windows 通用网页云游戏桌面客户端**
 
-## 本地开发与打包
+解决普通浏览器玩网页云游戏（如《云·终末地》等）时的快捷键冲突、鼠标侧键误触、无法纯净全屏与多开串号痛点
+
+[![Release](https://img.shields.io/github/v/release/Zylvia-lin/CloudGameHub?style=flat-square&color=6366f1)](https://github.com/Zylvia-lin/CloudGameHub/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/Zylvia-lin/CloudGameHub/release.yml?style=flat-square&label=Windows%20Build)](https://github.com/Zylvia-lin/CloudGameHub/actions)
+[![Electron](https://img.shields.io/badge/Electron-35-47848F?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License](https://img.shields.io/github/license/Zylvia-lin/CloudGameHub?style=flat-square)](https://github.com/Zylvia-lin/CloudGameHub)
+
+</div>
+
+---
+
+## ✨ 核心功能
+
+### 1. 🎮 游戏库管理（启动器主窗口）
+- **开箱即用**：默认内置《云·终末地》（`https://endfield.hypergryph.com/cloud`）示例配置。
+- **自由扩展**：支持任意网页云游戏的添加、编辑与删除。
+- **个性化配置**：
+  - 自动抓取网站 Favicon 或上传本地图标
+  - 支持「窗口化（自定义分辨率 + 常用预设）」与「无边框全屏」启动模式
+  - 支持可选自定义 `User-Agent`，兼容检测设备类型的云游戏页面
+- **配置持久化**：本地 JSON 自动保存，支持一键导入 / 导出配置文件。
+
+### 2. 👥 多开与独立账号会话隔离
+- **真正多开**：支持同时启动多个游戏窗口（同一款游戏多开多个号，或同时运行不同云游戏）。
+- **独立会话分区**：每个账号实例均使用独立的 `session.fromPartition('persist:<gameId>_<profileId>')`，Cookie、LocalStorage 与登录态完全隔离，不串号且各自持久化登录状态。
+- **一键清缓存**：支持针对单个账号实例一键清理缓存与登录态。
+- **任务栏清晰区分**：窗口标题始终显示 `游戏名 - 账号名`，并在主界面提供运行中实例快捷管理栏（聚焦、静音、关闭）。
+
+### 3. 🛡️ 游戏容器防误触与云游戏优化
+- **彻底拦截浏览器干扰快捷键**：
+  - 禁用 `F5`、`Ctrl+R`、`Ctrl+Shift+R`（防误刷新掉线）
+  - 禁用 `Ctrl+W`、`Ctrl+F4`（防误关游戏）
+  - 禁用 `Ctrl+T`、`Ctrl+N`、`Ctrl+Tab`、`Ctrl+L`、`Ctrl+F`、`Ctrl+P`、`Ctrl+S`
+  - 禁用 `Alt+Left` / `Alt+Right`（防误前进/后退）
+  - 禁用 `Ctrl++` / `Ctrl+-` / `Ctrl+0` 与 `Ctrl+滚轮`（防画面缩放）
+  - 接管 `F11` 默认行为，同时完整透传 `WASD`、`Shift`、`Ctrl`、`Alt`、`Tab`、`Esc`、`F1-F12` 等游戏常用按键
+- **拦截鼠标手势与误操作**：
+  - 拦截鼠标侧键（前进 / 后退）导航
+  - 禁用浏览器默认右键菜单（保留游戏内右键逻辑）
+  - 禁用双指捏合缩放与触摸板横向滑动后退
+  - 阻止网页弹出新浏览器窗口
+  - 关闭游戏窗口前二次确认（可在设置中开关）
+- **云游戏专项优化**：
+  - 完整放行 Pointer Lock（鼠标锁定）、Fullscreen API、Gamepad API（手柄）、WebRTC 硬件加速解码、音频与剪贴板权限
+  - 游戏窗口运行期间自动开启 `powerSaveBlocker` 防止息屏/休眠，所有游戏窗口关闭后自动释放
+
+### 4. ⌨️ 轻量客户端控制热键（可在设置中自定义）
+
+| 默认热键 | 功能说明 |
+| :--- | :--- |
+| `Ctrl + Shift + F11` | 切换全屏 / 窗口模式 |
+| `Ctrl + Shift + M` | 静音 / 取消静音当前游戏窗口 |
+| `Ctrl + Shift + R` | 强制重载当前游戏页面 |
+| `Ctrl + Shift + D` | 打开 / 关闭当前窗口的 DevTools |
+
+### 5. 🔄 GitHub Releases 自动更新 & Actions 一键构建
+- 集成 `electron-updater`，启动时自动检测 GitHub Releases 新版本。
+- 客户端内置更新弹窗，**逐行分类高亮展示**新版本的 **✨ 新增功能** 与 **🐛 Bug 修复**，支持一键下载与重启安装。
+- 内置 GitHub Actions 工作流，一键即可在云端打包 **Windows NSIS 安装包** 与 **Portable 绿色免安装版**。
+
+---
+
+## 📦 下载与安装
+
+前往 [Releases 页面](https://github.com/Zylvia-lin/CloudGameHub/releases) 下载最新版本：
+- **安装包版（推荐，支持自动更新）**：`CloudGame Hub-<版本号>-x64-nsis.exe`
+- **绿色免安装便携版**：`CloudGame Hub-<版本号>-x64-Portable.exe`
+
+---
+
+## 🛠️ 本地开发与打包
+
+### 环境要求
+- Node.js `>= 20`
+- Windows 10 / 11
+
+### 常用命令
 
 ```bash
-# 安装依赖
+# 1. 克隆仓库
+git clone https://github.com/Zylvia-lin/CloudGameHub.git
+cd CloudGameHub
+
+# 2. 安装依赖
 npm install
 
-# 启动开发环境
+# 3. 启动开发环境
 npm run dev
 
-# 类型检查
+# 4. TypeScript 类型检查
 npm run typecheck
 
-# 打包 Windows NSIS 安装包 + Portable 便携版
+# 5. 打包 Windows 安装包（NSIS）+ 便携版（Portable）
 npm run build
 ```
 
-## 提交规范（用于自动生成逐行更新日志）
-- `feat: 新增xxx功能` → 归类到 **✨ 新增功能**
-- `fix: 修复xxx问题` → 归类到 **🐛 Bug 修复**
-- 其他提交 → 归类到 **🔧 其他优化与维护**
+打包产物位于 `release/<版本号>/` 目录。
+
+---
+
+## 🚀 GitHub Actions 一键构建与发布
+
+1. **提交规范**（用于自动生成逐行分类更新日志）：
+   - `feat: 新增xxx功能` → 自动归类到 **✨ 新增功能**
+   - `fix: 修复xxx问题` → 自动归类到 **🐛 Bug 修复**
+   - 其他提交 → 自动归类到 **🔧 其他优化与维护**
+2. **触发发布（二选一）**：
+   - **方式 A（推荐，网页一键构建）**：打开仓库的 **Actions → Build & Release Windows → Run workflow**，可选填入版本号（如 `1.0.1`），点击运行即可自动构建并发布 Release。
+   - **方式 B（Git 标签触发）**：
+     ```bash
+     git tag v1.0.1
+     git push origin v1.0.1
+     ```
+
+---
+
+## 🧱 技术栈
+- **桌面框架**：Electron 35 + `electron-builder` + `electron-updater`
+- **前端界面**：React 19 + TypeScript + Vite + Lucide Icons
+- **CI / CD**：GitHub Actions (`windows-latest`)
+
+## 📄 开源协议
+本项目基于 [MIT License](LICENSE) 开源。
