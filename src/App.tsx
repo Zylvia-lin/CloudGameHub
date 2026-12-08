@@ -606,7 +606,7 @@ export default function App() {
       </main>
 
       <footer className="footer-bar">
-        <span>提示：在顶部搜索框可搜索内置官方云游戏（如原神、星铁、绝区零、鸣潮等）一键添加</span>
+        <span>提示：支持搜索内置官方云游戏或直接添加 · 按住卡片可自由拖动排序</span>
         <div className="footer-links">
           <button
             className="btn btn-ghost btn-sm"
