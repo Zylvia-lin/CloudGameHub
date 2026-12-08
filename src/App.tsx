@@ -169,12 +169,27 @@ export default function App() {
 
   const handleAddPreset = async (preset: PresetCloudGame) => {
     if (!config) return;
+    let resolvedName = preset.name;
+    let resolvedIcon = preset.icon;
+    try {
+      const meta = await window.cloudGameHub.fetchUrlMeta(preset.url);
+      const hostname = new URL(preset.url).hostname;
+      if (meta?.title && meta.title.trim() && meta.title.trim() !== hostname) {
+        resolvedName = meta.title.trim();
+      }
+      if (meta?.icon) {
+        resolvedIcon = meta.icon;
+      }
+    } catch {
+      // 网络不可达时回退到预设名称与图标
+    }
+
     const now = Date.now();
     const newGame: GameConfig = {
       id: `${preset.id}-${now}`,
-      name: preset.name,
+      name: resolvedName,
       url: preset.url,
-      icon: preset.icon,
+      icon: resolvedIcon,
       launchMode: 'windowed',
       width: 1600,
       height: 900,
@@ -184,7 +199,7 @@ export default function App() {
     };
     await persistConfig({ ...config, games: [...config.games, newGame] });
     setSelectedProfiles((prev) => ({ ...prev, [newGame.id]: 'default' }));
-    showToast(`已将「${preset.name}」添加到主界面`);
+    showToast(`已将「${resolvedName}」添加到主界面`);
   };
 
   const handleReorderGames = async (sourceId: string, targetId: string) => {
