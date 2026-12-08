@@ -111,13 +111,25 @@ export const GameModal: React.FC<GameModalProps> = ({
       }
     }
 
-    const duplicated = existingGames.some(
+    const normalizedUrl = trimmedUrl.replace(/\/+$/, '').toLowerCase();
+
+    const duplicatedName = existingGames.find(
       (g) =>
         g.id !== initial?.id &&
         g.name.trim().toLowerCase() === finalName.toLowerCase()
     );
-    if (duplicated) {
-      setError(`游戏库中已存在同名游戏「${finalName}」，请修改名称后再保存`);
+    if (duplicatedName) {
+      setError(`游戏库中已有同名游戏「${duplicatedName.name}」，请勿重复添加`);
+      return;
+    }
+
+    const duplicatedUrl = existingGames.find(
+      (g) =>
+        g.id !== initial?.id &&
+        g.url.trim().replace(/\/+$/, '').toLowerCase() === normalizedUrl
+    );
+    if (duplicatedUrl) {
+      setError(`该链接已存在于「${duplicatedUrl.name}」中，请勿重复添加`);
       return;
     }
 
