@@ -699,8 +699,9 @@ select {
 }
 
 .donate-card img {
-  width: 140px;
-  height: 140px;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
   object-fit: contain;
   border-radius: 8px;
   background: #ffffff;
