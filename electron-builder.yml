@@ -1,0 +1,32 @@
+appId: com.zylvialin.cloudgamehub
+productName: CloudGame Hub
+copyright: Copyright © 2026 Zylvia-lin
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+publish:
+  provider: github
+  owner: Zylvia-lin
+  repo: CloudGameHub
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-${arch}-${target}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CloudGame Hub
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: "${productName}-${version}-${arch}-Portable.${ext}"

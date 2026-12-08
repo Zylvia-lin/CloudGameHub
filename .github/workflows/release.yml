@@ -1,0 +1,77 @@
+name: Build & Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发布版本号（如 1.0.1，留空则使用 package.json 中的版本）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve release version & tag
+        id: meta
+        shell: pwsh
+        run: |
+          $inputVer = "${{ github.event.inputs.version }}".Trim()
+          if ($inputVer -ne "") {
+            $cleanVer = $inputVer.TrimStart('v')
+            npm version $cleanVer --no-git-tag-version
+            $ver = $cleanVer
+          } elseif ("${{ github.ref_type }}" -eq "tag") {
+            $ver = "${{ github.ref_name }}".TrimStart('v')
+            npm version $ver --no-git-tag-version --allow-same-version
+          } else {
+            $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+            $ver = $pkg.version
+          }
+          $tag = "v$ver"
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Generate line-by-line release notes
+        env:
+          CURRENT_TAG: ${{ steps.meta.outputs.tag }}
+        run: node scripts/generate-release-notes.mjs
+
+      - name: Typecheck, build & package Windows (NSIS + Portable)
+        run: npm run build
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: CloudGame Hub ${{ steps.meta.outputs.tag }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: false
+          files: |
+            release/${{ steps.meta.outputs.version }}/*.exe
+            release/${{ steps.meta.outputs.version }}/*.blockmap
+            release/${{ steps.meta.outputs.version }}/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
