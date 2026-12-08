@@ -1,5 +1,6 @@
 export type LaunchMode = 'windowed' | 'borderless';
 export type ThemeMode = 'system' | 'dark' | 'light';
+export type CloseAction = 'ask' | 'tray' | 'exit';
 
 export interface GameProfile {
   id: string;
@@ -32,6 +33,8 @@ export interface AppSettings {
   confirmOnClose: boolean;
   autoCheckUpdate: boolean;
   theme: ThemeMode;
+  closeAction: CloseAction;
+  bossKey: string;
   hotkeys: HotkeyConfig;
 }
 

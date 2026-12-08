@@ -195,6 +195,7 @@ const ALLOWED_PERMISSIONS = new Set([
 
 export class GameWindowManager {
   private windows = new Map<number, ManagedWindow>();
+  private bossHiddenMuteState = new Map<number, boolean>();
   private powerBlockerId: number | null = null;
   private configStore: ConfigStore;
   private onChange: (instances: RunningInstance[]) => void;
@@ -434,6 +435,40 @@ export class GameWindowManager {
         error: err instanceof Error ? err.message : String(err),
       };
     }
+  }
+
+  hideAllForBossKey(): void {
+    this.bossHiddenMuteState.clear();
+    for (const [windowId, item] of this.windows.entries()) {
+      if (item.win.isDestroyed()) continue;
+      this.bossHiddenMuteState.set(windowId, item.win.webContents.isAudioMuted());
+      item.win.webContents.setAudioMuted(true);
+      item.win.hide();
+    }
+    this.notifyChange();
+  }
+
+  restoreAllFromBossKey(): void {
+    for (const [windowId, item] of this.windows.entries()) {
+      if (item.win.isDestroyed()) continue;
+      const prevMuted = this.bossHiddenMuteState.get(windowId);
+      if (typeof prevMuted === 'boolean') {
+        item.win.webContents.setAudioMuted(prevMuted);
+      }
+      item.win.show();
+    }
+    this.bossHiddenMuteState.clear();
+    this.notifyChange();
+  }
+
+  destroyAll(): void {
+    for (const item of this.windows.values()) {
+      if (!item.win.isDestroyed()) {
+        item.win.destroy();
+      }
+    }
+    this.windows.clear();
+    this.updatePowerSaveBlocker();
   }
 
   dispose(): void {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bug, Download, ExternalLink, Star, Upload, X } from 'lucide-react';
-import type { AppSettings, HotkeyConfig, ThemeMode } from '../../shared/types';
+import type { AppSettings, CloseAction, HotkeyConfig, ThemeMode } from '../../shared/types';
 import { ISSUES_URL, REPO_URL } from '../data/presetCloudGames';
 
 interface SettingsModalProps {
@@ -48,6 +48,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   };
 
+  const handleBossKeyCapture = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      setDraft((prev) => ({ ...prev, bossKey: '' }));
+      return;
+    }
+    const parts: string[] = [];
+    if (e.ctrlKey) parts.push('Ctrl');
+    if (e.shiftKey) parts.push('Shift');
+    if (e.altKey) parts.push('Alt');
+    if (e.metaKey) parts.push('Meta');
+
+    const key = e.key;
+    if (!['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
+      parts.push(key.length === 1 ? key.toUpperCase() : key);
+      setDraft((prev) => ({ ...prev, bossKey: parts.join('+') }));
+    }
+  };
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -74,6 +93,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <option value="dark">暗黑模式</option>
               <option value="light">浅色模式</option>
             </select>
+          </div>
+
+          <div className="toggle-row">
+            <div>
+              <div className="toggle-info-title">主窗口关闭行为</div>
+              <div className="toggle-info-desc">点击主窗口右上角关闭时，选择隐藏到系统托盘或直接退出</div>
+            </div>
+            <select
+              className="select-input"
+              style={{ flex: '0 0 140px' }}
+              value={draft.closeAction}
+              onChange={(e) => setDraft({ ...draft, closeAction: e.target.value as CloseAction })}
+            >
+              <option value="ask">每次询问</option>
+              <option value="tray">最小化到托盘</option>
+              <option value="exit">直接退出</option>
+            </select>
+          </div>
+
+          <div className="toggle-row">
+            <div>
+              <div className="toggle-info-title">老板键（全局一键隐藏 / 恢复）</div>
+              <div className="toggle-info-desc">按下后立即隐藏主窗口与所有游戏窗口并静音（按 Backspace 清空）</div>
+            </div>
+            <input
+              className="form-input"
+              style={{ width: 140, textAlign: 'center' }}
+              value={draft.bossKey || '已禁用'}
+              readOnly
+              onKeyDown={handleBossKeyCapture}
+              title="点击后按下期望的组合键，按 Backspace 可禁用"
+            />
           </div>
 
           <div className="toggle-row">

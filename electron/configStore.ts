@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   confirmOnClose: true,
   autoCheckUpdate: true,
   theme: 'system',
+  closeAction: 'ask',
+  bossKey: 'Alt+Q',
   hotkeys: {
     toggleFullscreen: 'Ctrl+Shift+F11',
     toggleMute: 'Ctrl+Shift+M',
@@ -80,6 +82,16 @@ export class ConfigStore {
         raw.settings?.theme === 'system'
           ? raw.settings.theme
           : DEFAULT_SETTINGS.theme,
+      closeAction:
+        raw.settings?.closeAction === 'ask' ||
+        raw.settings?.closeAction === 'tray' ||
+        raw.settings?.closeAction === 'exit'
+          ? raw.settings.closeAction
+          : DEFAULT_SETTINGS.closeAction,
+      bossKey:
+        typeof raw.settings?.bossKey === 'string'
+          ? raw.settings.bossKey
+          : DEFAULT_SETTINGS.bossKey,
       hotkeys: {
         toggleFullscreen:
           raw.settings?.hotkeys?.toggleFullscreen || DEFAULT_SETTINGS.hotkeys.toggleFullscreen,
