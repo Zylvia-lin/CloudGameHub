@@ -154,11 +154,11 @@ function showThemedCloseConfirm(
 
     confirmWin.on('page-title-updated', (_e, title) => {
       if (title === 'CLOUDGAME_CONFIRM') {
+        if (!confirmWin.isDestroyed()) confirmWin.close();
         finish(true);
-        if (!confirmWin.isDestroyed()) confirmWin.close();
       } else if (title === 'CLOUDGAME_CANCEL') {
-        finish(false);
         if (!confirmWin.isDestroyed()) confirmWin.close();
+        finish(false);
       }
     });
 
@@ -312,6 +312,11 @@ export class GameWindowManager {
         }
       });
 
+      // 忽略云游戏网页自身的 beforeunload 拦截，避免关闭窗口（或二次确认后）仍无法关闭
+      win.webContents.on('will-prevent-unload', (event) => {
+        event.preventDefault();
+      });
+
       const windowId = win.id;
       this.windows.set(windowId, {
         win,
@@ -376,7 +381,7 @@ export class GameWindowManager {
           confirmingClose = false;
           if (confirmed && !win.isDestroyed()) {
             forceClosing = true;
-            win.close();
+            win.destroy();
           }
         });
       });
