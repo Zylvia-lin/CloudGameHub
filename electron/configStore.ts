@@ -81,16 +81,27 @@ export class ConfigStore {
   private normalize(raw: Partial<AppConfig>): AppConfig {
     const fallback = createDefaultConfig();
     const games = Array.isArray(raw.games)
-      ? raw.games.map((g) => ({
-          ...g,
-          launchMode: g.launchMode === 'borderless' ? ('borderless' as const) : ('windowed' as const),
-          width: Number(g.width) > 320 ? Number(g.width) : 1600,
-          height: Number(g.height) > 240 ? Number(g.height) : 900,
-          profiles:
-            Array.isArray(g.profiles) && g.profiles.length > 0
-              ? g.profiles
-              : [{ id: 'default', name: '默认账号', createdAt: Date.now() }],
-        }))
+      ? raw.games
+          .filter(
+            (g): g is GameConfig =>
+              Boolean(g) &&
+              typeof g === 'object' &&
+              typeof g.url === 'string' &&
+              g.url.trim().length > 0
+          )
+          .map((g, idx) => ({
+            ...g,
+            id: typeof g.id === 'string' && g.id.trim() ? g.id : `game-${Date.now()}-${idx}`,
+            name: typeof g.name === 'string' && g.name.trim() ? g.name : g.url,
+            url: g.url.trim(),
+            launchMode: g.launchMode === 'borderless' ? ('borderless' as const) : ('windowed' as const),
+            width: Number(g.width) > 320 ? Number(g.width) : 1600,
+            height: Number(g.height) > 240 ? Number(g.height) : 900,
+            profiles:
+              Array.isArray(g.profiles) && g.profiles.length > 0
+                ? g.profiles
+                : [{ id: 'default', name: '默认账号', createdAt: Date.now() }],
+          }))
       : fallback.games;
 
     const settings: AppSettings = {
@@ -173,6 +184,18 @@ export class ConfigStore {
     this.cache = this.normalize(next);
     this.writeToDisk(this.cache);
     return this.cache;
+  }
+
+  flushSync(): void {
+    try {
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(this.filePath, JSON.stringify(this.cache, null, 2), 'utf-8');
+    } catch {
+      // 忽略退出时的写盘异常
+    }
   }
 
   exportToFile(targetPath: string): void {

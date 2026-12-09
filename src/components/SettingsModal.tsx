@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bug, Download, ExternalLink, Star, Upload, X } from 'lucide-react';
 import type { AppSettings, CloseAction, HotkeyConfig, ThemeMode } from '../../shared/types';
 import { ISSUES_URL, REPO_URL } from '../data/presetCloudGames';
@@ -29,6 +29,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     ...settings,
     hotkeys: { ...settings.hotkeys },
   });
+
+  useEffect(() => {
+    setDraft({
+      ...settings,
+      hotkeys: { ...settings.hotkeys },
+    });
+  }, [settings]);
 
   const handleHotkeyCapture = (field: keyof HotkeyConfig, e: React.KeyboardEvent<HTMLInputElement>) => {
     e.preventDefault();

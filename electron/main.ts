@@ -32,8 +32,13 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWindow) {
+    if (isBossHidden) {
+      toggleBossKey();
+      return;
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
       mainWindow.focus();
     }
   });
@@ -96,6 +101,7 @@ function registerBossKeyShortcut(): void {
 
 function quitAppCleanly(): void {
   isQuitting = true;
+  configStore?.flushSync();
   gameWindowManager?.destroyAll();
   gameWindowManager?.dispose();
   tray?.destroy();
@@ -248,11 +254,11 @@ function showMainCloseChoice(
     modal.on('page-title-updated', (_e, title) => {
       if (title.startsWith('RES:')) {
         const [, action, rememberFlag] = title.split(':');
+        if (!modal.isDestroyed()) modal.close();
         finish({
           action: action as 'cancel' | 'tray' | 'exit',
           remember: rememberFlag === '1',
         });
-        if (!modal.isDestroyed()) modal.close();
       }
     });
 
@@ -395,6 +401,8 @@ function registerIpcHandlers(): void {
     }
     try {
       const config = configStore.importFromFile(result.filePaths[0]);
+      registerBossKeyShortcut();
+      updateTitleBarOverlay();
       return { canceled: false, config };
     } catch (err) {
       return {
@@ -529,7 +537,15 @@ function registerIpcHandlers(): void {
   });
   ipcMain.handle('updater:check', () => updater.checkForUpdates());
   ipcMain.handle('updater:download', () => updater.downloadUpdate());
-  ipcMain.handle('updater:install', () => updater.quitAndInstall());
+  ipcMain.handle('updater:install', () => {
+    isQuitting = true;
+    configStore?.flushSync();
+    gameWindowManager?.destroyAll();
+    gameWindowManager?.dispose();
+    tray?.destroy();
+    tray = null;
+    updater.quitAndInstall();
+  });
 }
 
 app.whenReady().then(() => {

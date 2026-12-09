@@ -269,7 +269,7 @@ export default function App() {
       onConfirm: () => {
         const games = config.games.filter((g) => g.id !== game.id);
         setConfirmDialog(null);
-        showToast(`已删除「${game.name}」`, 10000);
+        showToast(`已删除「${game.name}」`);
         void persistConfig({ ...config, games });
       },
     });
